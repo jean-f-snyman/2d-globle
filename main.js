@@ -7,21 +7,65 @@ import VectorLayer from 'ol/layer/Vector';
 import VectorSource from 'ol/source/Vector';
 import Link from 'ol/interaction/Link';
 
+const countriesLayer = new VectorLayer({
+  source: new VectorSource({
+    format: new GeoJSON(),
+    url: './data/simplified_countries.geojson',
+  }),
+});
+
 const map = new Map({
   target: 'map',
-  layers: [
-    new VectorLayer({
-      source: new VectorSource({
-        format: new GeoJSON(),
-        url: './data/simplified_countries.geojson',
-      }),
-    })
-  ],
+  layers: [countriesLayer],
   view: new View({
     center: [0, 0],
     zoom: 2
   })
 });
 
-//Added for performance improvement
+const featureOverlay = new VectorLayer({
+  source: new VectorSource(),
+  map: map,
+  style: {
+    'stroke-color': 'rgba(255, 255, 255, 0.7)',
+    'stroke-width': 2,
+  },
+});
+
+let highlight;
+const displayFeatureInfo = function(pixel) {
+  const feature = map.forEachFeatureAtPixel(pixel, function (feature) {
+    return feature;
+  });
+
+  const info = document.getElementById('info');
+
+  if (feature) {
+    info.innerHTML = feature.get('SOVEREIGNT') || '&nbsp;';
+  } else {
+    info.innerHTML = '&nbsp;';
+  }
+
+  if (feature !== highlight) {
+    if (highlight) {
+      featureOverlay.getSource().removeFeature(highlight);
+    }
+    if (feature) {
+      featureOverlay.getSource().removeFeature(feature);
+    }
+    highlight = feature;
+  }
+};
+
+map.on('pointermove', function(e) {
+  if (e.dragging) {
+    return;
+  }
+  displayFeatureInfo(e.pixel);
+});
+
+map.on('click', function(e) {
+  displayFeatureInfo(e.pixel);
+});
+
 map.addInteraction(new Link());
