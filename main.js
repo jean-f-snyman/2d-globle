@@ -23,4 +23,5 @@ const map = new Map({
   })
 });
 
+//Added for performance improvement
 map.addInteraction(new Link());
