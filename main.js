@@ -42,7 +42,7 @@ const displayFeatureInfo = function(pixel) {
   const info = document.getElementById('info');
 
   if (feature) {
-    info.innerHTML = feature.get('SOVEREIGNT') || '&nbsp;';
+    info.innerHTML = feature.get('ADMIN') || '&nbsp;';
   } else {
     info.innerHTML = '&nbsp;';
   }
