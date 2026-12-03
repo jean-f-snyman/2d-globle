@@ -8,6 +8,7 @@ import VectorSource from 'ol/source/Vector';
 import Link from 'ol/interaction/Link';
 
 const countriesLayer = new VectorLayer({
+  background: '#1a2b39',
   source: new VectorSource({
     format: new GeoJSON(),
     url: './data/simplified_countries.geojson',
@@ -51,7 +52,7 @@ const displayFeatureInfo = function(pixel) {
       featureOverlay.getSource().removeFeature(highlight);
     }
     if (feature) {
-      featureOverlay.getSource().removeFeature(feature);
+      featureOverlay.getSource().addFeature(feature);
     }
     highlight = feature;
   }
