@@ -7,12 +7,25 @@ import VectorLayer from 'ol/layer/Vector';
 import VectorSource from 'ol/source/Vector';
 import Link from 'ol/interaction/Link';
 
+const R = Math.floor((Math.random() * 257) + 1);
+
+/* NOTE:
+  France might cause issues since it has overseas territories
+  which are spread across the world and are not differentiated by their names.
+  Ex: Reunion is called France, and is a part of the France polygon.
+
+  Troublemaker Feature IDs: 21
+*/
+
+const source = new VectorSource({
+  format: new GeoJSON(),
+  url: './data/countries_id.geojson',
+});
+
+
 const countriesLayer = new VectorLayer({
   background: '#1a2b39',
-  source: new VectorSource({
-    format: new GeoJSON(),
-    url: './data/simplified_countries.geojson',
-  }),
+  source: source,
 });
 
 const map = new Map({
@@ -40,11 +53,14 @@ const displayFeatureInfo = function(pixel) {
   });
 
   const info = document.getElementById('info');
+  const fid = document.getElementById('fid'); //debug
 
   if (feature) {
     info.innerHTML = feature.get('ADMIN') || '&nbsp;';
+    fid.innerHTML = feature.getId() || 'no id'; //debug
   } else {
     info.innerHTML = '&nbsp;';
+    fid.innerHTML = '&nbsp;'; //debug
   }
 
   if (feature !== highlight) {
@@ -56,17 +72,29 @@ const displayFeatureInfo = function(pixel) {
     }
     highlight = feature;
   }
+
+  return feature.getId();
 };
 
+/*
 map.on('pointermove', function(e) {
   if (e.dragging) {
     return;
   }
   displayFeatureInfo(e.pixel);
+}); */
+
+map.on('rendercomplete', function() {
+  const random = document.getElementById('random');
+  const name = source.getFeatureById(R).get('ADMIN');
+  random.innerHTML = name || "no country found";
 });
 
 map.on('click', function(e) {
-  displayFeatureInfo(e.pixel);
+  const id = displayFeatureInfo(e.pixel);
+  if (id === 1) {
+    console.log("You clicked on indonesia!");
+  }
 });
 
 map.addInteraction(new Link());
