@@ -6,6 +6,7 @@ import GeoJSON from 'ol/format/GeoJSON';
 import VectorLayer from 'ol/layer/Vector';
 import VectorSource from 'ol/source/Vector';
 import Link from 'ol/interaction/Link';
+import * as turf from '@turf/turf';
 
 const R = Math.floor((Math.random() * 257) + 1);
 
@@ -52,6 +53,13 @@ const displayFeatureInfo = function(pixel) {
     return feature;
   });
 
+  const format = new GeoJSON();
+  const turfPoly = format.writeFeatureObject(feature);
+  const turfCentroid = turf.centroid(turfPoly);
+  const marker = format.readFeature(turfCentroid);
+  //Unsure whether projection transform is needed like in OL example
+  source.addFeature(marker);
+
   const info = document.getElementById('info');
   const fid = document.getElementById('fid'); //debug
 
@@ -92,9 +100,6 @@ map.on('rendercomplete', function() {
 
 map.on('click', function(e) {
   const id = displayFeatureInfo(e.pixel);
-  if (id === 1) {
-    console.log("You clicked on indonesia!");
-  }
 });
 
 map.addInteraction(new Link());
